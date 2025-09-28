@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Girl Power — Women Empowerment Assistant</title>
+  <style>
+    :root{--accent:#ff6b81;--bg:#f7f7fb;--card:#ffffff;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:linear-gradient(180deg,#fbfbff 0%, #f3f6ff 100%); color:#111}
+    header{padding:20px 24px; display:flex; align-items:center; gap:16px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7c5cff);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .lead{color:var(--muted);font-size:13px}
+    .container{max-width:1100px;margin:18px auto;padding:18px}
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 20px rgba(20,20,50,0.06)}
+    .sidebar .section{margin-bottom:12px}
+    .btn{display:inline-block;padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid #eee;color:#222}
+    .quick-list button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;border:0;background:#f6f8ff;margin-bottom:8px;cursor:pointer}
+    .chat{height:540px;display:flex;flex-direction:column}
+    .messages{flex:1;overflow:auto;padding:12px;gap:12px;display:flex;flex-direction:column}
+    .msg{max-width:78%;padding:10px;border-radius:12px}
+    .msg.user{align-self:flex-end;background:linear-gradient(90deg,#ffd6e0,#ffdfff);}
+    .msg.bot{align-self:flex-start;background:#f1f4ff}
+    .composer{display:flex;gap:8px;padding-top:8px}
+    input[type="text"],textarea{flex:1;padding:10px;border-radius:10px;border:1px solid #e6e9fb}
+    .resources{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+    .resource{padding:10px;border-radius:10px;border:1px solid #f0f3ff}
+    footer.note{font-size:12px;color:var(--muted);margin-top:12px}
+    .small{font-size:12px;color:var(--muted)}
+    .tag{display:inline-block;padding:6px 8px;border-radius:999px;border:1px solid #eee;font-size:12px;margin-right:6px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr} .sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">GP</div>
+    <div>
+      <h1>Girl Power — Your Women Empowerment Assistant</h1>
+      <div class="lead">Practical advice, local resources, emotional support and next steps — anonymously.</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="card">
+          <h3>Quick Categories</h3>
+          <div class="quick-list" style="margin-top:10px">
+            <button data-cat="safety">Immediate Safety & Help</button>
+            <button data-cat="mental">Mental Health & Counselling</button>
+            <button data-cat="legal">Legal Rights & Advice</button>
+            <button data-cat="employment">Jobs & Skills</button>
+            <button data-cat="education">Education & Scholarships</button>
+            <button data-cat="health">Health & Reproductive Care</button>
+            <button data-cat="community">Community & Networks</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Report / Request Help</h3>
+          <p class="small">Share anonymously — Girl Power won't store PII unless you allow it.</p>
+          <textarea id="anonIssue" rows="4" placeholder="Briefly describe the issue, e.g. 'I'm experiencing workplace harassment'" style="width:100%;margin-top:8px"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="sendAnon" class="btn">Send</button>
+            <button id="saveLocal" class="btn-ghost">Save locally</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Emergency</h3>
+          <div class="resources">
+            <div class="resource">
+              <strong>India — National Helpline</strong>
+              <div class="small">Women Helpline: 181<br/>National Emergency: 112</div>
+            </div>
+            <div class="resource">
+              <strong>International</strong>
+              <div class="small">If you're outside India, contact local emergency services immediately.</div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+      <section>
+        <div class="card chat" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>Girl Power</strong>
+              <div class="small">Choose a quick topic or type your question. Responses are suggestions, not legal/medical advice.</div>
+            </div>
+            <div>
+              <button id="clearBtn" class="btn-ghost">Clear</button>
+              <button id="toggleAI" class="btn">Use AI Mode</button>
+            </div>
+          </div>
+
+          <div class="messages" id="messages" role="log"></div>
+
+          <div class="composer">
+            <input id="userInput" type="text" placeholder="Ask Girl Power... (e.g. 'How can I report workplace harassment?')" />
+            <button id="sendBtn" class="btn">Send</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Suggested Resources</h3>
+          <div id="resourceList" class="resources">
+            <!-- dynamic -->
+          </div>
+          <div class="note small">Tip: click a suggested resource to insert it into the chat</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Privacy & Disclaimers</h3>
+          <p class="small">Girl Power provides information and signposting. It does not replace professional legal, medical, or emergency services. Avoid sharing personal identifiers if you need anonymity. If you are in immediate danger, call your local emergency number now.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ---------- Simple data and rule-based responses ----------
+    const resources = {
+      safety: [{title:'Immediate Shelter & Hotlines', desc:'Contact local shelter networks and emergency lines. If in India call 181 or 112.'}],
+      mental: [{title:'Counselling Services', desc:'Find free/paid counselling and tele-mental health platforms.'}],
+      legal: [{title:'Legal Aid', desc:'Information on filing complaints, rights at workplace and protection orders.'}],
+      employment: [{title:'Skill Courses & Jobs', desc:'Short courses, placement support, resume tips.'}],
+      education: [{title:'Scholarships & Courses', desc:'Scholarship links and flexible learning programs.'}],
+      health: [{title:'Reproductive & General Health', desc:'Nearest clinics, telemedicine options.'}],
+      community: [{title:'Local Support Groups', desc:'Peer groups, NGOs and community centres for women.'}]
+    };
+
+    const messagesEl = document.getElementById('messages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const toggleAI = document.getElementById('toggleAI');
+    const resourceList = document.getElementById('resourceList');
+    const anonIssue = document.getElementById('anonIssue');
+    const sendAnon = document.getElementById('sendAnon');
+    const saveLocal = document.getElementById('saveLocal');
+
+    let aiMode = false;
+
+    function appendMessage(text, who='bot'){
+      const div = document.createElement('div');
+      div.className = 'msg ' + (who==='user' ? 'user' : 'bot');
+      div.innerText = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function showResources(cat){
+      resourceList.innerHTML = '';
+      (resources[cat]||[]).forEach(r=>{
+        const el = document.createElement('div');
+        el.className='resource';
+        el.innerHTML = `<strong>${r.title}</strong><div class='small'>${r.desc}</div>`;
+        el.addEventListener('click', ()=>{
+          userInput.value = r.title + ' — can you help me with this?';
+          userInput.focus();
+        });
+        resourceList.appendChild(el);
+      })
+    }
+
+    // Quick category buttons
+    document.querySelectorAll('.quick-list button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const cat = btn.dataset.cat;
+        appendMessage('Show resources for: ' + cat, 'user');
+        showResources(cat);
+        appendMessage('Here are some resources and next steps for '+cat+'. You can ask for more details or local options.');
+      });
+    });
+
+    // Simple keyword-based handler
+    function ruleBasedReply(text){
+      const t = text.toLowerCase();
+      if(/(harass|harassment|molest|abuse)/.test(t)){
+        return `I'm sorry this is happening. Steps you can consider: 1) Ensure immediate safety — move to a safe place and call emergency services if needed. 2) Document evidence (messages/photos). 3) Reach out to a trusted person or a helpline. 4) Consider contacting a legal aid organisation or filing a police complaint. Would you like a template for a complaint or numbers for local help?`;
+      }
+      if(/(depress|suicid|sad|anxiet|mental)/.test(t)){
+        return `If you're feeling distressed: please consider contacting a mental health helpline right away. If you're in immediate danger, call emergency services. If you'd like, I can provide grounding exercises, helpline numbers, or nearby counsellors.`;
+      }
+      if(/(job|interview|resume|salary|workplace)/.test(t)){
+        return `For job-related concerns: we can work on a resume, prepare mock interview answers, or find upskilling paths. Tell me which you'd prefer (resume, interview prep, upskilling).`;
+      }
+      if(/(rights|law|legal)/.test(t)){
+        return `I can explain your legal rights in general terms, provide steps to collect evidence, and show how to contact legal aid. Note: this isn't legal advice. Want a step-by-step guide?`;
+      }
+      // fallback
+      return `Thanks for telling me. Can you give one sentence more context? (If you are in danger, call your local emergency number now.)`;
+    }
+
+    // local simulated AI: can be replaced by a real LLM via API
+    async function getReply(text){
+      if(aiMode){
+        // Example placeholder: call a remote AI service here. For privacy, we avoid sending PII.
+        // Uncomment and adapt the fetch below to integrate with your own backend or OpenAI key (do NOT expose keys in client-side code).
+        /*
+        const resp = await fetch('/api/assistant', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({prompt:text, userId: 'anonymous'})
+        });
+        const data = await resp.json();
+        return data.reply;
+        */
+
+        // Temporary fallback to rule-based plus enhanced phrasing
+        return 'AI Mode (simulated): ' + ruleBasedReply(text);
+      } else {
+        return ruleBasedReply(text);
+      }
+    }
+
+    sendBtn.addEventListener('click', async ()=>{
+      const text = userInput.value.trim();
+      if(!text) return;
+      appendMessage(text, 'user');
+      userInput.value = '';
+      appendMessage('Thinking...');
+      const reply = await getReply(text);
+      // remove last 'Thinking...' message
+      const last = messagesEl.querySelector('.msg.bot:last-child');
+      if(last && last.innerText === 'Thinking...') last.remove();
+      appendMessage(reply || "I'm sorry, I couldn't process that.");
+    });
+
+    userInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendBtn.click(); } });
+
+    clearBtn.addEventListener('click', ()=>{ messagesEl.innerHTML=''; appendMessage('Hi! I am Girl Power. How can I help you today?'); });
+
+    toggleAI.addEventListener('click', ()=>{ aiMode = !aiMode; toggleAI.innerText = aiMode ? 'AI Mode: ON' : 'Use AI Mode'; appendMessage('Switched to ' + (aiMode? 'AI' : 'rule-based') + ' mode.'); });
+
+    // Anon issue submit
+    sendAnon.addEventListener('click', ()=>{
+      const text = anonIssue.value.trim();
+      if(!text){ alert('Please write a short description'); return; }
+      // Here we simulate sending: in a real deployment you'd POST to a secure server.
+      appendMessage('Anonymous issue submitted. Thank you — a support worker will reach out if you provided contact details in the secure form (not saved here).');
+      anonIssue.value='';
+    });
+
+    saveLocal.addEventListener('click', ()=>{
+      const text = anonIssue.value.trim();
+      if(!text){ alert('Nothing to save'); return; }
+      const saved = JSON.parse(localStorage.getItem('gp_issues')||'[]');
+      saved.push({text,ts:Date.now()});
+      localStorage.setItem('gp_issues', JSON.stringify(saved));
+      alert('Saved locally in your browser. You can export it later.');
+    });
+
+    // initialize
+    appendMessage('Hi! I am Girl Power. How can I help you today?');
+
+    // --- Helpful: instructions for developers (visible in page comment) ---
+    /*
+      Developer notes:
+      - To integrate a real LLM, implement a secure server endpoint (e.g. /api/assistant) that accepts prompts and calls the LLM (OpenAI, Anthropic, etc.) using a server-side API key.
+      - Do NOT put API keys in client-side JS.
+      - Consider the following features for production:
+         * Authentication & optional anonymous mode
+         * Secure logging (consent-based), GDPR/India data protection compliance
+         * Escalation workflows for flagged safety issues (call emergency numbers, notify human moderator)
+         * Localization and regional helplines
+         * Accessibility improvements (screenreader labels, contrast)
+    */
+
+  </script>
+</body>
+</html>
